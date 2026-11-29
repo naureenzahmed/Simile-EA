@@ -389,6 +389,14 @@ function load() {
         stored.homeVersion = 7;
         changed = true;
       }
+      // Home v8: Relevant Experience becomes My Contradiction and What I Want to Get Out of This becomes
+      // My Consistent Success Denominator. Both boxes start empty.
+      if (stored.home && (stored.homeVersion || 0) < 8) {
+        stored.home.experience = '';
+        stored.home.goals = '';
+        stored.homeVersion = 8;
+        changed = true;
+      }
       if ((stored.copyVersion || 0) < 2) {
         replaceDeep(stored, COPY_FIXES_2);
         stored.copyVersion = 2;

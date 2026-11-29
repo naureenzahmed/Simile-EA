@@ -6,8 +6,8 @@ import { BOARD_SECTIONS } from '../seed.js';
 
 const ABOUT_PARTS = [
   { key: 'background', label: 'Background', placeholder: 'Where I come from and what I have worked on.' },
-  { key: 'experience', label: 'Relevant Experience', placeholder: 'Roles and projects that apply to this job.' },
-  { key: 'goals', label: 'What I Want to Get Out of This', placeholder: 'What I hope to learn and achieve.' },
+  { key: 'experience', label: 'My Contradiction', placeholder: '' },
+  { key: 'goals', label: 'My Consistent Success Denominator', placeholder: '' },
 ];
 
 export function renderCover(container) {
