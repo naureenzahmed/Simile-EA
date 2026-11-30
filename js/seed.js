@@ -1651,10 +1651,11 @@ export const REVENUE_HISTORY = [
 ].map(([month, revenue]) => ({ month, revenue }));
 
 const LEAD_SOURCES = ['Inbound', 'Outbound', 'Event', 'Referral', 'Partner', 'Investor intro'];
-const pipelineFields = (statuses) => [
+const pipelineFields = (statuses, { signals = false } = {}) => [
   { key: 'company', label: 'Company Name' },
   { key: 'poc', label: 'PoC' },
   { key: 'buyer', label: 'Buyer' },
+  ...(signals ? [{ key: 'signals', label: 'Buying Signals' }] : []),
   { key: 'status', label: 'Status', type: 'select', options: statuses },
   { key: 'updated', label: 'Last Updated', type: 'date' },
   { key: 'materials', label: 'Link to Materials', type: 'url' },
@@ -1670,9 +1671,17 @@ export const PIPELINE_SECTIONS = [
   {
     id: 'lead-lists', title: 'Lead Lists', addLabel: 'Add lead',
     note: 'New leads to qualify. Move strong ones to Target Accounts.',
-    fields: pipelineFields(['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted']),
+    fields: pipelineFields(['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted'], { signals: true }),
   },
 ];
+
+// Example buying signals for the starter leads, by row id.
+export const LEAD_SIGNALS = {
+  'll-1': 'Requested a demo through the website',
+  'll-2': 'Visited our booth at a research conference',
+  'll-3': 'Hiring for user research roles',
+  'll-4': 'New VP started this quarter',
+};
 
 export function seedPipeline() {
   const rows = (prefix, list) => list.map(([company, poc, buyer, status, updated, source], i) => ({ id: `${prefix}-${i + 1}`, company, poc, buyer, status, updated, materials: '', source }));
@@ -1688,7 +1697,7 @@ export function seedPipeline() {
       ['Mastercard', 'Lori Ferro', 'Head of Research', 'Contacted', '2026-11-03', 'Event'],
       ['Spotify', 'Conor Leary', 'Director of User Research', 'Qualified', '2026-11-04', 'Inbound'],
       ['Marriott', 'Giorgio Loiacono', 'VP of Guest Insights', 'New', '2026-11-01', 'Investor intro'],
-    ]),
+    ]).map((r) => ({ ...r, signals: LEAD_SIGNALS[r.id] || '' })),
   };
 }
 
@@ -1729,7 +1738,7 @@ export function seedData() {
     notesVersion: 8,
     eventsVersion: 2,
     homeVersion: 10,
-    pipelineVersion: 1,
+    pipelineVersion: 2,
     milestonesVersion: 1,
     peopleVersion: 5,
     cooVersion: 7,
