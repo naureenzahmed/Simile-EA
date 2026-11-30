@@ -4,10 +4,12 @@ import { notesBoxHtml } from '../notesBox.js';
 import { escapeHtml } from '../utils.js';
 import { BOARD_SECTIONS } from '../seed.js';
 
-const ABOUT_PARTS = [
-  { key: 'background', label: 'Background', placeholder: 'Where I come from and what I have worked on.' },
-  { key: 'experience', label: 'My Contradiction', placeholder: '' },
-  { key: 'goals', label: 'My Consistent Success Denominator', placeholder: '' },
+// The Home page's text sections, in order. Each is a full-width card, listed in the table of contents.
+const HOME_SECTIONS = [
+  { key: 'background', id: 'home-background', label: 'Background', placeholder: 'Where I come from and what I have worked on.' },
+  { key: 'experience', id: 'home-contradiction', label: 'My Contradiction', placeholder: '' },
+  { key: 'goals', id: 'home-success', label: 'My Consistent Success Denominator', placeholder: '' },
+  { key: 'why', id: 'home-why', label: 'Why I Built This', placeholder: 'What this site is for and why I made it.' },
 ];
 
 export function renderCover(container) {
@@ -24,24 +26,22 @@ export function renderCover(container) {
     </div>
     <div class="page-title">Executive Assistant to COO at Simile</div>
 
-    <div class="card doc-card home-about" id="home-about">
-      <h4 style="margin:0 0 4px;">About Naureen</h4>
-      <div class="home-about-grid">
-        ${ABOUT_PARTS.map((p) => `
-          <div class="home-about-part">
-            <div class="home-sub-title">${p.label}</div>
-            <textarea class="notes-box" data-home="${p.key}" placeholder="${p.placeholder}">${escapeHtml(home[p.key] || '')}</textarea>
-          </div>
-        `).join('')}
+    <div class="card doc-card home-about home-toc" id="home-contents">
+      <h4 style="margin:0 0 6px;">Table of Contents</h4>
+      <ol class="home-toc-list">
+        ${[...HOME_SECTIONS, { id: 'home-pages', label: 'Pages' }].map((p) => `<li><a href="#/home?anchor=${p.id}">${escapeHtml(p.label)}</a></li>`).join('')}
+      </ol>
+    </div>
+
+    ${HOME_SECTIONS.map((p) => `
+      <div class="card doc-card home-about" id="${p.id}">
+        <h4 style="margin:0 0 4px;">${escapeHtml(p.label)}</h4>
+        <textarea class="notes-box" data-home="${p.key}" placeholder="${p.placeholder}">${escapeHtml(home[p.key] || '')}</textarea>
       </div>
-    </div>
+    `).join('')}
 
-    <div class="card doc-card home-about" id="home-why">
-      <h4 style="margin:0 0 4px;">Why I Built This</h4>
-      <textarea class="notes-box" data-home="why" placeholder="What this site is for and why I made it.">${escapeHtml(home.why || '')}</textarea>
-    </div>
-
-    <div class="section-desc" style="margin: 24px 0 12px;">Jump to any page or section below.</div>
+    <h4 id="home-pages" style="margin: 24px 0 4px;">Pages</h4>
+    <div class="section-desc" style="margin: 0 0 12px;">Jump to any page or section below.</div>
     <div class="cover-grid">
       ${pages.map((p) => `
         <div class="card cover-card">
@@ -57,16 +57,12 @@ export function renderCover(container) {
     </div>
   `;
 
-  // Everything saves as you type. The three About boxes share one height, tall enough for the
-  // longest of them, so they line up and nothing hides behind a scrollbar.
-  const about = [...container.querySelectorAll('.home-about-part [data-home]')];
-  const why = container.querySelector('#home-why [data-home]');
+  // Everything saves as you type. Each box grows to fit its text, so nothing hides behind a scrollbar.
+  const boxes = [...container.querySelectorAll('.home-about [data-home]')];
   const fit = () => {
-    if (!about[0]?.isConnected) return;
-    [...about, why].forEach((el) => { el.style.height = 'auto'; });
-    const tallest = Math.max(110, ...about.map((el) => el.scrollHeight + 2));
-    about.forEach((el) => { el.style.height = `${tallest}px`; });
-    why.style.height = `${Math.max(110, why.scrollHeight + 2)}px`;
+    if (!boxes[0]?.isConnected) return;
+    boxes.forEach((el) => { el.style.height = 'auto'; });
+    boxes.forEach((el) => { el.style.height = `${Math.max(110, el.scrollHeight + 2)}px`; });
   };
   fit();
   requestAnimationFrame(fit);
