@@ -1,5 +1,5 @@
 import { isReadOnly } from './readOnly.js';
-import { seedData, NAME_CHANGES, POTENTIAL_POCS, INVESTOR_PARTNERS, TECH_STACK_FIELDS, techStackRows, seedLeadershipSchedule, SCHOOL_FIELDS, schoolRows, CONFERENCE_FIELDS, conferenceRows, PARTNER_FIELDS, potentialInvestorRows, currentInvestorRows, clientFields, clientRows, cooOtherMail, OKR_DEPARTMENTS, starterOkr, TEAMS, OLD_TEAM_MAP, seedPeople, personId, isCurrentInvestor, scheduleCityFor, seedDocLibrary, eventChecklist, EVENT_PHASES, QUIRKS_LA, TOOL_ACCESS_NOTE, TOOL_ACCESS_FIELDS, toolAccessRows, CONFERENCE_FIXES, CONFERENCE_GROUPS, conferenceGroupOf, TECH_STACK_COSTS, ABOUT_BACKGROUND, ABOUT_EXPERIENCE, ABOUT_GOALS, ABOUT_WHY, LEAD_SIGNALS, PIPELINE_APPROACHES, boardDeckMilestones, updateHighlights, UPDATE_PERIODS, ROADMAP_NOTE, PIPELINE_NOTE, SCHEDULE_NOTE, COO_NOTE, BOARD_NOTE, EVENTS_NOTE, DOCS_NOTE, RECRUITMENT_NOTE, seedMilestones, teamMemberPeople, leaderBandwidth, PERSON_FOCUS, mailStatusFor, SPRINT_TASK_DUE, SPRINT_TASK_OWNER, cooWeekEvents, dataRoomRows, placeholderEvents, eventOwnerAt, SALES_DOC_TITLES } from './seed.js';
+import { seedData, NAME_CHANGES, POTENTIAL_POCS, INVESTOR_PARTNERS, TECH_STACK_FIELDS, techStackRows, seedLeadershipSchedule, SCHOOL_FIELDS, schoolRows, CONFERENCE_FIELDS, conferenceRows, PARTNER_FIELDS, potentialInvestorRows, currentInvestorRows, clientFields, clientRows, cooOtherMail, OKR_DEPARTMENTS, starterOkr, TEAMS, OLD_TEAM_MAP, seedPeople, personId, isCurrentInvestor, scheduleCityFor, seedDocLibrary, eventChecklist, EVENT_PHASES, QUIRKS_LA, TOOL_ACCESS_NOTE, TOOL_ACCESS_FIELDS, toolAccessRows, CONFERENCE_FIXES, CONFERENCE_GROUPS, conferenceGroupOf, TECH_STACK_COSTS, ABOUT_BACKGROUND, ABOUT_EXPERIENCE, ABOUT_GOALS, ABOUT_WHY, MILESTONE_FIGURES, MILESTONE_FIGURES_DATE, LEAD_SIGNALS, PIPELINE_APPROACHES, boardDeckMilestones, updateHighlights, UPDATE_PERIODS, ROADMAP_NOTE, PIPELINE_NOTE, SCHEDULE_NOTE, COO_NOTE, BOARD_NOTE, EVENTS_NOTE, DOCS_NOTE, RECRUITMENT_NOTE, seedMilestones, teamMemberPeople, leaderBandwidth, PERSON_FOCUS, mailStatusFor, SPRINT_TASK_DUE, SPRINT_TASK_OWNER, cooWeekEvents, dataRoomRows, placeholderEvents, eventOwnerAt, SALES_DOC_TITLES } from './seed.js';
 
 const STORAGE_KEY = 'simileEAData.v2';
 
@@ -597,6 +597,23 @@ function load() {
         });
         for (const r of updates) if (!(r.highlights || '').trim()) r.highlights = updateHighlights(r.period);
         stored.boardVersion = 9;
+        changed = true;
+      }
+      // Board v10: Major Milestones get a Burn row and made-up figures for revenue, headcount and burn.
+      // Cells someone already filled in are left alone.
+      if (stored.boardInvestor && (stored.boardVersion || 0) < 10) {
+        const list = stored.boardInvestor['key-milestones'] = stored.boardInvestor['key-milestones'] || [];
+        if (!list.some((r) => r.area === 'Burn')) {
+          const at = list.findIndex((r) => r.area === 'Headcount');
+          const row = { id: 'key-milestones-burn', area: 'Burn' };
+          if (at === -1) list.push(row); else list.splice(at + 1, 0, row);
+        }
+        for (const r of list) {
+          if (!MILESTONE_FIGURES[r.area]) continue;
+          if (!(r.summary || '').trim()) r.summary = MILESTONE_FIGURES[r.area];
+          if (!r.updated) r.updated = MILESTONE_FIGURES_DATE;
+        }
+        stored.boardVersion = 10;
         changed = true;
       }
       // Events v2: CEO EA becomes COO EA, the COO EA owns about three in four checklist items, and placeholder

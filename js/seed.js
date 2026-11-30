@@ -1239,7 +1239,7 @@ export const BOARD_SECTIONS = [
     ],
   },
   {
-    id: 'key-milestones', title: 'Major Milestones', note: 'Links to the latest numbers for revenue, pipeline, headcount and product.',
+    id: 'key-milestones', title: 'Major Milestones', note: 'Estimate for illustration only. Not a real figure.',
     addLabel: 'Add milestone',
     fields: [
       { key: 'area', label: 'Milestone', width: 'sm' },
@@ -1401,6 +1401,14 @@ export const UPDATE_HIGHLIGHTS = {
 export const updateHighlights = (period) => (UPDATE_HIGHLIGHTS[period] || []).map((h) => `• ${h}`).join('\n');
 export const UPDATE_PERIODS = ['June 2026', 'August 2026', 'September 2026', 'October 2026', 'November 2026'];
 
+// Major Milestones: made-up latest numbers, for illustration only.
+export const MILESTONE_FIGURES_DATE = '2026-11-29';
+export const MILESTONE_FIGURES = {
+  Revenue: '$200M annualized revenue, up 5x in the last 5 months',
+  Headcount: '85 employees',
+  Burn: '$4.5M net burn per month, about 5 years of runway',
+};
+
 function seedBoardInvestor() {
   const rows = (key, values) => values.map((v, i) => ({ id: `${key}-${i + 1}`, [BOARD_SECTIONS.find((s) => s.id === key).fields[0].key]: v }));
   return {
@@ -1410,7 +1418,8 @@ function seedBoardInvestor() {
     'data-room': dataRoomRows(),
     'potential-investors': potentialInvestorRows(),
     'pitch-deck': rows('pitch-deck', ['Current']),
-    'key-milestones': rows('key-milestones', ['Revenue', 'Pipeline', 'Headcount', 'Product Updates']),
+    'key-milestones': rows('key-milestones', ['Revenue', 'Pipeline', 'Headcount', 'Burn', 'Product Updates'])
+      .map((r) => (MILESTONE_FIGURES[r.area] ? { ...r, summary: MILESTONE_FIGURES[r.area], updated: MILESTONE_FIGURES_DATE } : r)),
   };
 }
 
