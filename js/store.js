@@ -397,6 +397,19 @@ function load() {
         stored.homeVersion = 8;
         changed = true;
       }
+      // Home v9: new wording for Background, and My Contradiction is filled in.
+      if (stored.home && (stored.homeVersion || 0) < 9) {
+        stored.home.background = ABOUT_BACKGROUND;
+        stored.home.experience = ABOUT_EXPERIENCE;
+        stored.homeVersion = 9;
+        changed = true;
+      }
+      // Home v10: My Consistent Success Denominator is filled in.
+      if (stored.home && (stored.homeVersion || 0) < 10) {
+        stored.home.goals = ABOUT_GOALS;
+        stored.homeVersion = 10;
+        changed = true;
+      }
       if ((stored.copyVersion || 0) < 2) {
         replaceDeep(stored, COPY_FIXES_2);
         stored.copyVersion = 2;
