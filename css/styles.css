@@ -431,6 +431,10 @@ a.doc-title:hover { text-decoration: underline; }
 .notes-box[readonly]:focus { border-color: var(--border); }
 .page-notes-wrap { margin-bottom: 24px; }
 .page-notes-wrap .notes-box { margin-top: 6px; min-height: 80px; }
+.notes-view { white-space: pre-wrap; color: var(--text-dim); cursor: default; }
+.notes-view .note-heading { color: var(--text); font-weight: 700; }
+.notes-view .notes-empty { color: var(--text-dim); opacity: .7; }
+body.read-only .notes-edit, body:not(.read-only) .notes-view { display: none; }
 
 /* ---------- Calendar ---------- */
 .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }

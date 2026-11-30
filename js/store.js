@@ -1,5 +1,5 @@
 import { isReadOnly } from './readOnly.js';
-import { seedData, NAME_CHANGES, POTENTIAL_POCS, INVESTOR_PARTNERS, TECH_STACK_FIELDS, techStackRows, seedLeadershipSchedule, SCHOOL_FIELDS, schoolRows, CONFERENCE_FIELDS, conferenceRows, PARTNER_FIELDS, potentialInvestorRows, currentInvestorRows, clientFields, clientRows, cooOtherMail, OKR_DEPARTMENTS, starterOkr, TEAMS, OLD_TEAM_MAP, seedPeople, personId, isCurrentInvestor, scheduleCityFor, seedDocLibrary, eventChecklist, EVENT_PHASES, QUIRKS_LA, TOOL_ACCESS_NOTE, TOOL_ACCESS_FIELDS, toolAccessRows, CONFERENCE_FIXES, CONFERENCE_GROUPS, conferenceGroupOf, TECH_STACK_COSTS, ABOUT_BACKGROUND, ABOUT_EXPERIENCE, ABOUT_GOALS, ABOUT_WHY, MILESTONE_FIGURES, MILESTONE_FIGURES_DATE, LEAD_SIGNALS, PIPELINE_APPROACHES, boardDeckMilestones, updateHighlights, UPDATE_PERIODS, ROADMAP_NOTE, PIPELINE_NOTE, SCHEDULE_NOTE, COO_NOTE, BOARD_NOTE, EVENTS_NOTE, DOCS_NOTE, RECRUITMENT_NOTE, seedMilestones, teamMemberPeople, leaderBandwidth, PERSON_FOCUS, mailStatusFor, SPRINT_TASK_DUE, SPRINT_TASK_OWNER, cooWeekEvents, dataRoomRows, placeholderEvents, eventOwnerAt, SALES_DOC_TITLES } from './seed.js';
+import { seedData, NOTE_HEADINGS, NAME_CHANGES, POTENTIAL_POCS, INVESTOR_PARTNERS, TECH_STACK_FIELDS, techStackRows, seedLeadershipSchedule, SCHOOL_FIELDS, schoolRows, CONFERENCE_FIELDS, conferenceRows, PARTNER_FIELDS, potentialInvestorRows, currentInvestorRows, clientFields, clientRows, cooOtherMail, OKR_DEPARTMENTS, starterOkr, TEAMS, OLD_TEAM_MAP, seedPeople, personId, isCurrentInvestor, scheduleCityFor, seedDocLibrary, eventChecklist, EVENT_PHASES, QUIRKS_LA, TOOL_ACCESS_NOTE, TOOL_ACCESS_FIELDS, toolAccessRows, CONFERENCE_FIXES, CONFERENCE_GROUPS, conferenceGroupOf, TECH_STACK_COSTS, ABOUT_BACKGROUND, ABOUT_EXPERIENCE, ABOUT_GOALS, ABOUT_WHY, MILESTONE_FIGURES, MILESTONE_FIGURES_DATE, LEAD_SIGNALS, PIPELINE_APPROACHES, boardDeckMilestones, updateHighlights, UPDATE_PERIODS, ROADMAP_NOTE, PIPELINE_NOTE, SCHEDULE_NOTE, COO_NOTE, BOARD_NOTE, EVENTS_NOTE, DOCS_NOTE, RECRUITMENT_NOTE, seedMilestones, teamMemberPeople, leaderBandwidth, PERSON_FOCUS, mailStatusFor, SPRINT_TASK_DUE, SPRINT_TASK_OWNER, cooWeekEvents, dataRoomRows, placeholderEvents, eventOwnerAt, SALES_DOC_TITLES } from './seed.js';
 
 const STORAGE_KEY = 'simileEAData.v2';
 
@@ -679,6 +679,16 @@ function load() {
           stored.pageNotes.boardInvestor = note.replace('• Major milestones\n', '').replace('• Board decks\n', '• Current figures\n• Board decks\n');
         }
         stored.notesVersion = 9;
+        changed = true;
+      }
+      // Notes v10: the headings in every page note are in title case (The Problem, What I Built, ...).
+      if (stored.pageNotes && (stored.notesVersion || 0) < 10) {
+        const byLower = new Map(NOTE_HEADINGS.map((h) => [h.toLowerCase(), h]));
+        for (const [key, note] of Object.entries(stored.pageNotes)) {
+          if (typeof note !== 'string') continue;
+          stored.pageNotes[key] = note.split('\n').map((line) => byLower.get(line.trim().toLowerCase()) || line).join('\n');
+        }
+        stored.notesVersion = 10;
         changed = true;
       }
       // Clients v1: column types (Industry becomes a dropdown) and the starting client list.

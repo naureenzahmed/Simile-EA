@@ -73,3 +73,12 @@ export function weekDue(today = todayISO()) {
 export function milestoneDate(m) {
   return m.weekly ? weekDue() : m.date;
 }
+
+// Text as HTML with any line that matches one of the headings (ignoring case) in bold, written as given.
+export function withBoldHeadings(text, headings) {
+  const byLower = new Map(headings.map((h) => [h.toLowerCase(), h]));
+  return String(text).split('\n').map((line) => {
+    const heading = byLower.get(line.trim().toLowerCase());
+    return heading ? `<strong class="note-heading">${escapeHtml(heading)}</strong>` : escapeHtml(line);
+  }).join('\n');
+}

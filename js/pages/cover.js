@@ -1,8 +1,12 @@
 import { getData, commit } from '../store.js';
 import { isReadOnly } from '../readOnly.js';
 import { notesBoxHtml } from '../notesBox.js';
-import { escapeHtml } from '../utils.js';
+import { escapeHtml, withBoldHeadings } from '../utils.js';
 import { BOARD_SECTIONS } from '../seed.js';
+
+// Subheadings inside the Home text boxes, shown in bold when reading.
+const HOME_HEADINGS = ['Caring for the Craft:', 'Building a World-changing Technology Product:'];
+const homeHtml = (text) => withBoldHeadings(text, HOME_HEADINGS);
 
 // The Home page's text sections, in order. Each is a full-width card, listed in the table of contents.
 const HOME_SECTIONS = [
@@ -36,7 +40,8 @@ export function renderCover(container) {
     ${HOME_SECTIONS.map((p) => `
       <div class="card doc-card home-about" id="${p.id}">
         <h4 style="margin:0 0 4px;">${escapeHtml(p.label)}</h4>
-        <textarea class="notes-box" data-home="${p.key}" placeholder="${p.placeholder}">${escapeHtml(home[p.key] || '')}</textarea>
+        <div class="notes-box notes-view" data-home-view="${p.key}">${homeHtml(home[p.key] || '')}</div>
+        <textarea class="notes-box notes-edit" data-home="${p.key}" placeholder="${p.placeholder}">${escapeHtml(home[p.key] || '')}</textarea>
       </div>
     `).join('')}
 
@@ -69,7 +74,12 @@ export function renderCover(container) {
   document.fonts?.ready.then(fit);
   window.addEventListener('resize', fit);
   container.querySelectorAll('[data-home]').forEach((el) => {
-    el.addEventListener('input', () => { home[el.dataset.home] = el.value; commit(); fit(); });
+    el.addEventListener('input', () => {
+      home[el.dataset.home] = el.value;
+      container.querySelector(`[data-home-view="${el.dataset.home}"]`).innerHTML = homeHtml(el.value);
+      commit();
+      fit();
+    });
   });
 }
 

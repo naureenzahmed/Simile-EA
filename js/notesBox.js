@@ -1,11 +1,18 @@
 import { getData, commit } from './store.js';
-import { escapeHtml } from './utils.js';
+import { escapeHtml, withBoldHeadings } from './utils.js';
+import { NOTE_HEADINGS } from './seed.js';
+
+// The note as HTML, with its section headings in bold.
+const noteHtml = (text) => withBoldHeadings(text, NOTE_HEADINGS);
 
 // One note per page, stored in data.pageNotes[pageKey]. The same note shows at the top of the page
 // and on that page's card on Home, so editing either one changes both.
 export function notesBoxHtml(pageKey, { compact = false } = {}) {
   const value = getData().pageNotes?.[pageKey] || '';
-  const box = `<textarea class="notes-box ${compact ? 'cover-notes' : ''}" id="${compact ? 'card' : 'page'}-notes-${pageKey}" data-page-note="${pageKey}" placeholder="No notes yet." aria-label="Notes">${escapeHtml(value)}</textarea>`;
+  // Read-only shows the formatted note; editing shows the plain text box.
+  const box = `
+    <div class="notes-box notes-view ${compact ? 'cover-notes' : ''}" data-note-view="${pageKey}">${value ? noteHtml(value) : '<span class="notes-empty">No notes yet.</span>'}</div>
+    <textarea class="notes-box notes-edit ${compact ? 'cover-notes' : ''}" id="${compact ? 'card' : 'page'}-notes-${pageKey}" data-page-note="${pageKey}" placeholder="No notes yet." aria-label="Notes">${escapeHtml(value)}</textarea>`;
   return compact ? box : `
     <div class="page-notes-wrap">
       <div class="section-label">Notes</div>
@@ -25,6 +32,9 @@ export function startNotesSync() {
     commit();
     document.querySelectorAll(`[data-page-note="${box.dataset.pageNote}"]`).forEach((other) => {
       if (other !== box) other.value = box.value;
+    });
+    document.querySelectorAll(`[data-note-view="${box.dataset.pageNote}"]`).forEach((view) => {
+      view.innerHTML = box.value ? noteHtml(box.value) : '<span class="notes-empty">No notes yet.</span>';
     });
   });
 }
