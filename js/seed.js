@@ -1690,6 +1690,7 @@ const pipelineFields = (statuses, { signals = false } = {}) => [
   { key: 'poc', label: 'PoC' },
   { key: 'buyer', label: 'Buyer' },
   ...(signals ? [{ key: 'signals', label: 'Buying Signals' }] : []),
+  { key: 'approach', label: 'Current Approach' },
   { key: 'status', label: 'Status', type: 'select', options: statuses },
   { key: 'updated', label: 'Last Updated', type: 'date' },
   { key: 'materials', label: 'Link to Materials', type: 'url' },
@@ -1717,9 +1718,18 @@ export const LEAD_SIGNALS = {
   'll-4': 'New VP started this quarter',
 };
 
+// Example approaches for some of the starter accounts and leads, by row id. The rest are left blank.
+export const PIPELINE_APPROACHES = {
+  'ta-1': 'Pilot program with their new product launch for countries in LATAM',
+  'ta-2': 'Pilot program with their market launch in Europe',
+  'ta-3': 'Meeting with their CTO in December 2026',
+  'll-1': 'Cold calling',
+  'll-4': 'Cold calling',
+};
+
 export function seedPipeline() {
   const rows = (prefix, list) => list.map(([company, poc, buyer, status, updated, source], i) => ({ id: `${prefix}-${i + 1}`, company, poc, buyer, status, updated, materials: '', source }));
-  return {
+  return withApproaches({
     'target-accounts': rows('ta', [
       ['Unilever', 'Danny Wymer', 'VP of Consumer Insights', 'Meeting booked', '2026-11-04', 'Outbound'],
       ['Delta Air Lines', 'Chris Jensen', 'Head of Customer Research', 'Demo', '2026-11-02', 'Event'],
@@ -1732,7 +1742,12 @@ export function seedPipeline() {
       ['Spotify', 'Conor Leary', 'Director of User Research', 'Qualified', '2026-11-04', 'Inbound'],
       ['Marriott', 'Giorgio Loiacono', 'VP of Guest Insights', 'New', '2026-11-01', 'Investor intro'],
     ]).map((r) => ({ ...r, signals: LEAD_SIGNALS[r.id] || '' })),
-  };
+  });
+}
+
+function withApproaches(pipeline) {
+  for (const list of Object.values(pipeline)) for (const r of list) r.approach = PIPELINE_APPROACHES[r.id] || '';
+  return pipeline;
 }
 
 export function seedData() {
@@ -1772,7 +1787,7 @@ export function seedData() {
     notesVersion: 8,
     eventsVersion: 2,
     homeVersion: 10,
-    pipelineVersion: 2,
+    pipelineVersion: 3,
     milestonesVersion: 1,
     peopleVersion: 5,
     cooVersion: 7,

@@ -845,6 +845,7 @@ span.sched-pill { cursor: default; }
 .pf-table-grid td:first-child .cell-input { min-width: 170px; }
 .pf-table-grid td:nth-child(3) .cell-input { min-width: 230px; }
 #lead-lists .pf-table-grid td:nth-child(4) .cell-input { min-width: 260px; }
+.pf-table-grid [data-pf-cell$="|approach"] { min-width: 300px; }
 .pf-table-grid select.cell-input { min-width: 150px; }
 
 /* Leadership cities */
