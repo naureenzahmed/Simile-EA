@@ -100,6 +100,13 @@ function renderSection(s, rows, link) {
 function wire(container, data) {
   const rerender = () => renderBoardInvestor(container);
 
+  // Long text boxes grow to fit what's in them, so milestones and highlights are readable without scrolling.
+  const fit = (el) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 2}px`; };
+  const boxes = [...container.querySelectorAll('.board-textarea')];
+  boxes.forEach(fit);
+  requestAnimationFrame(() => boxes.forEach(fit));
+  boxes.forEach((el) => el.addEventListener('input', () => fit(el)));
+
   container.querySelectorAll('[data-link-edit]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const form = container.querySelector(`[data-link-form="${btn.dataset.linkEdit}"]`);

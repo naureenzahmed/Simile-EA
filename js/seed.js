@@ -1367,11 +1367,45 @@ export function dataRoomRows() {
   return DATA_ROOM.map(([title, clearance, people], i) => ({ id: `data-room-${i + 1}`, title, link: '', clearance, people: people.join(', ') }));
 }
 
+// Board Decks: each quarter's major milestones (raises, partnerships and clients), after its key numbers.
+const KEY_NUMBERS = 'Revenue: $X\nBurn: $X\nHeadcount: X';
+const GALLUP_LINK = 'https://news.gallup.com/opinion/methodology/709373/gallup-begins-research-simulated-responses.aspx';
+export const BOARD_DECK_MILESTONES = {
+  'Q4 2025': [
+    `Research partnership with Gallup began this fall (${GALLUP_LINK})`,
+  ],
+  'Q1 2026': [
+    'Raised a $100M Series A in February, led by Index Ventures, with Bain Capital Ventures, A* and Hanabi Capital also participating. Fei-Fei Li and Andrej Karpathy also invested (https://www.streetinsider.com/Investing/Simile+raises+%24100+million+to+develop+human+behavior+prediction+AI/25987797.html)',
+    'Emerged from stealth on February 12–13',
+    `Gallup partnership publicly detailed in February (${GALLUP_LINK})`,
+  ],
+  'Q2 2026': [
+    `Gallup partnership detailed further in May (${GALLUP_LINK})`,
+  ],
+  'Q3 2026': [
+    'Raised a $200M Series B in July at a $2B valuation, led by Greenoaks, with Index Ventures, Hanabi Capital, Definition, CVS Health Ventures, Bain Capital Ventures and others participating',
+    'Partnership with Itaú announced on September 11',
+  ],
+};
+export const boardDeckMilestones = (quarter) => [KEY_NUMBERS, ...(BOARD_DECK_MILESTONES[quarter] || []).map((m) => `• ${m}`)].join('\n');
+
+// Investor Updates: press, podcasts and panels go in each month's highlights.
+export const UPDATE_HIGHLIGHTS = {
+  'June 2026': ['Joon went on a podcast with Sequoia (June 16)'],
+  'September 2026': ['Joon joined a panel with CVS to discuss our partnership (September 17)'],
+  'November 2026': [
+    'Bessemer named Simile a top 1% AI startup (November 12)',
+    'Joon did a chat with Greylock (November 17)',
+  ],
+};
+export const updateHighlights = (period) => (UPDATE_HIGHLIGHTS[period] || []).map((h) => `• ${h}`).join('\n');
+export const UPDATE_PERIODS = ['June 2026', 'August 2026', 'September 2026', 'October 2026', 'November 2026'];
+
 function seedBoardInvestor() {
   const rows = (key, values) => values.map((v, i) => ({ id: `${key}-${i + 1}`, [BOARD_SECTIONS.find((s) => s.id === key).fields[0].key]: v }));
   return {
-    'board-decks': rows('board-decks', ['Q4 2025', 'Q1 2026', 'Q2 2026', 'Q3 2026']),
-    'investor-updates': rows('investor-updates', ['August 2026', 'September 2026', 'October 2026']),
+    'board-decks': rows('board-decks', ['Q4 2025', 'Q1 2026', 'Q2 2026', 'Q3 2026']).map((r) => ({ ...r, milestones: boardDeckMilestones(r.quarter) })),
+    'investor-updates': rows('investor-updates', UPDATE_PERIODS).map((r) => ({ ...r, highlights: updateHighlights(r.period) })),
     investors: currentInvestorRows(),
     'data-room': dataRoomRows(),
     'potential-investors': potentialInvestorRows(),

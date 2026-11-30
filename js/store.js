@@ -1,5 +1,5 @@
 import { isReadOnly } from './readOnly.js';
-import { seedData, NAME_CHANGES, POTENTIAL_POCS, INVESTOR_PARTNERS, TECH_STACK_FIELDS, techStackRows, seedLeadershipSchedule, SCHOOL_FIELDS, schoolRows, CONFERENCE_FIELDS, conferenceRows, PARTNER_FIELDS, potentialInvestorRows, currentInvestorRows, clientFields, clientRows, cooOtherMail, OKR_DEPARTMENTS, starterOkr, TEAMS, OLD_TEAM_MAP, seedPeople, personId, isCurrentInvestor, scheduleCityFor, seedDocLibrary, eventChecklist, EVENT_PHASES, QUIRKS_LA, TOOL_ACCESS_NOTE, TOOL_ACCESS_FIELDS, toolAccessRows, CONFERENCE_FIXES, CONFERENCE_GROUPS, conferenceGroupOf, TECH_STACK_COSTS, ABOUT_BACKGROUND, ABOUT_EXPERIENCE, ABOUT_GOALS, ABOUT_WHY, LEAD_SIGNALS, ROADMAP_NOTE, PIPELINE_NOTE, SCHEDULE_NOTE, COO_NOTE, BOARD_NOTE, EVENTS_NOTE, DOCS_NOTE, RECRUITMENT_NOTE, seedMilestones, teamMemberPeople, leaderBandwidth, PERSON_FOCUS, mailStatusFor, SPRINT_TASK_DUE, SPRINT_TASK_OWNER, cooWeekEvents, dataRoomRows, placeholderEvents, eventOwnerAt, SALES_DOC_TITLES } from './seed.js';
+import { seedData, NAME_CHANGES, POTENTIAL_POCS, INVESTOR_PARTNERS, TECH_STACK_FIELDS, techStackRows, seedLeadershipSchedule, SCHOOL_FIELDS, schoolRows, CONFERENCE_FIELDS, conferenceRows, PARTNER_FIELDS, potentialInvestorRows, currentInvestorRows, clientFields, clientRows, cooOtherMail, OKR_DEPARTMENTS, starterOkr, TEAMS, OLD_TEAM_MAP, seedPeople, personId, isCurrentInvestor, scheduleCityFor, seedDocLibrary, eventChecklist, EVENT_PHASES, QUIRKS_LA, TOOL_ACCESS_NOTE, TOOL_ACCESS_FIELDS, toolAccessRows, CONFERENCE_FIXES, CONFERENCE_GROUPS, conferenceGroupOf, TECH_STACK_COSTS, ABOUT_BACKGROUND, ABOUT_EXPERIENCE, ABOUT_GOALS, ABOUT_WHY, LEAD_SIGNALS, boardDeckMilestones, updateHighlights, UPDATE_PERIODS, ROADMAP_NOTE, PIPELINE_NOTE, SCHEDULE_NOTE, COO_NOTE, BOARD_NOTE, EVENTS_NOTE, DOCS_NOTE, RECRUITMENT_NOTE, seedMilestones, teamMemberPeople, leaderBandwidth, PERSON_FOCUS, mailStatusFor, SPRINT_TASK_DUE, SPRINT_TASK_OWNER, cooWeekEvents, dataRoomRows, placeholderEvents, eventOwnerAt, SALES_DOC_TITLES } from './seed.js';
 
 const STORAGE_KEY = 'simileEAData.v2';
 
@@ -572,6 +572,22 @@ function load() {
           if (!names.includes(angel.partner)) r.people = [...names, angel.partner].join(', ');
         }
         stored.boardVersion = 8;
+        changed = true;
+      }
+      // Board v9: Board Decks get each quarter's key numbers and major milestones, and Investor Updates get
+      // June and November rows and their highlights. Cells someone already filled in are left alone.
+      if (stored.boardInvestor && (stored.boardVersion || 0) < 9) {
+        for (const r of stored.boardInvestor['board-decks'] || []) if (!(r.milestones || '').trim()) r.milestones = boardDeckMilestones(r.quarter);
+        const updates = stored.boardInvestor['investor-updates'] = stored.boardInvestor['investor-updates'] || [];
+        UPDATE_PERIODS.forEach((period, i) => {
+          if (updates.some((r) => r.period === period)) return;
+          const later = UPDATE_PERIODS.slice(i + 1);
+          const at = updates.findIndex((r) => later.includes(r.period));
+          const row = { id: `investor-updates-${period.toLowerCase().replace(/\s+/g, '-')}`, period };
+          if (at === -1) updates.push(row); else updates.splice(at, 0, row);
+        });
+        for (const r of updates) if (!(r.highlights || '').trim()) r.highlights = updateHighlights(r.period);
+        stored.boardVersion = 9;
         changed = true;
       }
       // Events v2: CEO EA becomes COO EA, the COO EA owns about three in four checklist items, and placeholder
