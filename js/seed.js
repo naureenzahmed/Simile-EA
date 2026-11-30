@@ -1207,6 +1207,16 @@ const POTENTIAL_INVESTORS = [
 // Board & Investor Support: one editable table per section.
 export const BOARD_SECTIONS = [
   {
+    id: 'key-milestones', title: 'Current Figures', note: 'Estimate for illustration only. Not a real figure.',
+    addLabel: 'Add figure',
+    fields: [
+      { key: 'area', label: 'Figure', width: 'sm' },
+      { key: 'link', label: 'Link', type: 'url' },
+      { key: 'summary', label: 'Latest Summary', type: 'multiline' },
+      { key: 'updated', label: 'Last Updated', type: 'date' },
+    ],
+  },
+  {
     id: 'board-decks', title: 'Board Decks', note: 'One row per quarter, with the deck and a short summary of milestones and challenges.',
     addLabel: 'Add quarter',
     fields: [
@@ -1236,16 +1246,6 @@ export const BOARD_SECTIONS = [
       { key: 'link', label: 'Link', type: 'url' },
       { key: 'updated', label: 'Last Updated', type: 'date' },
       { key: 'notes', label: 'Notes', type: 'multiline' },
-    ],
-  },
-  {
-    id: 'key-milestones', title: 'Major Milestones', note: 'Estimate for illustration only. Not a real figure.',
-    addLabel: 'Add milestone',
-    fields: [
-      { key: 'area', label: 'Milestone', width: 'sm' },
-      { key: 'link', label: 'Link', type: 'url' },
-      { key: 'summary', label: 'Latest Summary', type: 'multiline' },
-      { key: 'updated', label: 'Last Updated', type: 'date' },
     ],
   },
   {
@@ -1672,7 +1672,7 @@ export const SCHEDULE_NOTE = "The problem\nLeaders travel and meet across cities
 
 export const COO_NOTE = "The problem\nA COO’s week is split between customers, investors, candidates and her own team. Requests reach her by email, Slack and in person, and the small ones crowd out the time she needs for the big ones.\n\nWhat I built\nOne page for everything that comes to Lainie Yallen, our COO:\n\n• Calendar: her schedule by month, week and day, along with everything she needs to get done.\n• Email: incoming emails sorted by keyword into folders (investors, time-sensitive, potential candidates, spam and other). I go through them, escalate what needs her attention and handle what I can on my own.\n• Inquiries: issues that come up for leadership, sorted into Needs attention, Solved, Escalated and Other so we spot problems early. Team members submit them through Slack, they go straight into HubSpot, and this page pulls from it directly.\n• Sprints: the tasks to complete, the goal for the end of the sprint and who is responsible for each task. Any unfinished task automatically moves to the next week unless marked otherwise.\n\nWhat it gives Lainie\nShe only sees what truly needs her, and she can check the status of everything else without having to ask. It also keeps me focused on her exact goals, so I can track them and help us hit them.\n\nHow to use this page\n• Click any calendar item, email or inquiry for details, including each email’s status and who an issue involves.\n• Drag inquiries between categories as work moves forward. The folders and categories can be adjusted as needed.\n• Past sprints are collapsed; click one to see its details. The overview at the bottom shows sprint progress at a glance.";
 
-export const BOARD_NOTE = "The problem\nFundraising and board management come with a steady stream of decks, updates and investor conversations. When the materials are scattered, preparing for a board meeting or answering an investor takes far longer than it should.\n\nWhat I built\nOne home for every fundraising and board material:\n\n• Board decks\n• Investor updates\n• Pitch decks and recent drafts\n• Major milestones\n• Data room links\n• Current investors\n• Prospective investors\n\nWhat it gives Lainie\nPreparing for a board meeting or an investor call starts from one page, with the latest version of everything already there.\n\nA note on data room access\nOnly specific people have clearance to access the data room. I don’t have access myself, but the initials of everyone who does are listed here. If you need to check who can view it, this is the place to look.";
+export const BOARD_NOTE = "The problem\nFundraising and board management come with a steady stream of decks, updates and investor conversations. When the materials are scattered, preparing for a board meeting or answering an investor takes far longer than it should.\n\nWhat I built\nOne home for every fundraising and board material:\n\n• Current figures\n• Board decks\n• Investor updates\n• Pitch decks and recent drafts\n• Data room links\n• Current investors\n• Prospective investors\n\nWhat it gives Lainie\nPreparing for a board meeting or an investor call starts from one page, with the latest version of everything already there.\n\nA note on data room access\nOnly specific people have clearance to access the data room. I don’t have access myself, but the initials of everyone who does are listed here. If you need to check who can view it, this is the place to look.";
 export const DOCS_NOTE = "The problem\nProcesses, SOPs and helpful links tend to live in people’s heads and scattered documents, so every new teammate and every handoff starts with the same questions.\n\nWhat I built\nOne page with all the processes, SOPs, templates and helpful links, along with the history and the lists I used for each of my campaigns.\n\nWhat it gives the team\nAnyone working with me, or anyone I need to train, can get up to speed from one link, and nothing is lost when work changes hands. I made it to save time for myself and for everyone I work with.";
 export const RECRUITMENT_NOTE = "The problem\nAfter the chat with Sanjeev, it was clear the team needs hiring support, especially for technical talent. Sourcing and scheduling take up time that should go to the candidates themselves.\n\nWhat I built\nA couple of ideas I can put together in my first days to start a system for bringing top-of-funnel technical talent to Simile. A strong funnel depends on long-term relationships, so this page looks at:\n\n• School partnerships for newcomers\n• Event sponsorships for people already in the ecosystem\n• Event attendance, to understand who we’re getting in front of and whether they’re the right people, whether that’s a future client or a future employee\n• Event partnerships, as our ICPs converge\n• The total count from leads to interviews booked, and the gap between them\n\nPartnering with others on events is especially worthwhile, since it has the same impact for far less time and effort. With school partnerships, the goal is to build relationships early, so that when very strong talent comes along, it gets funneled to us quickly.\n\nWhat it gives the team\nSourcing and scheduling are automated and systemized, while the interviews stay personal: people engage candidates directly, and every interview is a chance to build a relationship.";
 export const EVENTS_NOTE = "The problem\nCustomer dinners, offsites and conferences are where relationships get built, but they fall apart when tasks, owners and follow-ups live in different places.\n\nWhat I built\nEvery event and offsite I’ve planned, grouped by type. Each one has its details, a description, the tasks still to be done, who owns them and its progress. Conversations with customer leads are tracked in HubSpot, and each event links directly to the related records there.\n\nWhat it gives Lainie\nEvery event she attends is prepared ahead of time, and every lead she meets is followed up and tied back to the pipeline.";
@@ -1793,7 +1793,7 @@ export function seedData() {
     consistencyVersion: 1,
     clientVersion: 1,
     docsVersion: 3,
-    notesVersion: 8,
+    notesVersion: 9,
     eventsVersion: 2,
     homeVersion: 10,
     pipelineVersion: 3,

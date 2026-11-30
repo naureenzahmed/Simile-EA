@@ -672,6 +672,15 @@ function load() {
         stored.notesVersion = 8;
         changed = true;
       }
+      // Notes v9: Major Milestones is now Current Figures, the first section on Board & Investor Support.
+      if (stored.pageNotes && (stored.notesVersion || 0) < 9) {
+        const note = stored.pageNotes.boardInvestor || '';
+        if (note.includes('• Major milestones\n')) {
+          stored.pageNotes.boardInvestor = note.replace('• Major milestones\n', '').replace('• Board decks\n', '• Current figures\n• Board decks\n');
+        }
+        stored.notesVersion = 9;
+        changed = true;
+      }
       // Clients v1: column types (Industry becomes a dropdown) and the starting client list.
       if (stored.clientMaterials && (stored.clientVersion || 0) < 1) {
         const clients = stored.clientMaterials.find((s) => s.id === 'clients');
