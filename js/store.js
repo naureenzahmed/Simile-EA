@@ -852,6 +852,11 @@ function load() {
         stored.copyVersion = 6;
         changed = true;
       }
+      if ((stored.copyVersion || 0) < 7) {
+        replaceDeep(stored, COPY_FIXES_7);
+        stored.copyVersion = 7;
+        changed = true;
+      }
       for (const key of Object.keys(fresh)) {
         if (!(key in stored)) { stored[key] = fresh[key]; changed = true; }
       }
@@ -936,6 +941,11 @@ const COPY_FIXES_4 = {
   "(2017–22) – failed:": "(2017–22), failed:",
   "The Quirk's Event – Los Angeles": "The Quirk's Event, Los Angeles",
   "Program, not a deployment:": "This is a program rather than a deployment:"
+};
+
+// Copy v7: the Pipeline note lists the current Target Accounts columns.
+const COPY_FIXES_7 = {
+  "For each one, you’ll see the point of contact, their title, where we are in the sales process, the date last updated and a link to their materials in Google Drive.": "For each one, you’ll see their industry, past studies, potential backtests for a demonstration, previous tech adoptions and Simile’s approach."
 };
 
 // Copy v6: At a Glance includes Target Accounts.
