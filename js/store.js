@@ -842,6 +842,11 @@ function load() {
         stored.copyVersion = 4;
         changed = true;
       }
+      if ((stored.copyVersion || 0) < 5) {
+        replaceDeep(stored, COPY_FIXES_5);
+        stored.copyVersion = 5;
+        changed = true;
+      }
       for (const key of Object.keys(fresh)) {
         if (!(key in stored)) { stored[key] = fresh[key]; changed = true; }
       }
@@ -926,6 +931,16 @@ const COPY_FIXES_4 = {
   "(2017–22) – failed:": "(2017–22), failed:",
   "The Quirk's Event – Los Angeles": "The Quirk's Event, Los Angeles",
   "Program, not a deployment:": "This is a program rather than a deployment:"
+};
+
+// Copy v5: Simile's Approach steps match the research in the other Target Accounts columns.
+const COPY_FIXES_5 = {
+  "1. Backtest the 1,000 customers surveyed in 2024": "1. Backtest the 1,000 consumers surveyed in August 2023",
+  "2. Backtest the 1,700 U.S. homeowners on": "2. Backtest the 1,007 U.S. homeowners surveyed for",
+  "the AI phone agents they’ve piloted, the voice agents across 50 stores and any new technology": "the AI phone voice agents piloted in 50 stores and any new technology",
+  "4. Show the Imbokodo HIV vaccine trial and the reasons why users did not adopt it": "4. Show the Imbokodo HIV vaccine trial and the reasons why it was stopped for insufficient efficacy",
+  "2. Conduct Phase III research expansion of CARTITUDE-4": "2. Backtest the CARTITUDE-4 Phase 3 research for country expansion",
+  "1. Backtest the rollout in different countries like China": "1. Backtest the GMC rollout in different countries like China"
 };
 
 // Copy v3: small spelling and grammar fixes, applied wherever the old phrase appears in saved data.

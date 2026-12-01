@@ -1802,7 +1802,7 @@ export function seedData() {
     pipeline: seedPipeline(),
     leadershipSchedule: seedLeadershipSchedule(),
     scheduleVersion: 4,
-    copyVersion: 4,
+    copyVersion: 5,
     consistencyVersion: 1,
     clientVersion: 1,
     docsVersion: 3,
