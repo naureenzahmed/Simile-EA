@@ -1,3 +1,4 @@
+import { TARGET_ACCOUNT_ROWS } from './targetAccounts.js';
 import { addDays, todayISO, uid } from './utils.js';
 
 // Departments. These are the "teams" used across the roadmap, OKRs and Team Management.
@@ -1709,11 +1710,20 @@ const pipelineFields = (statuses, { signals = false } = {}) => [
   { key: 'source', label: 'Lead Source', type: 'select', options: LEAD_SOURCES },
 ];
 
+const TARGET_ACCOUNT_FIELDS = [
+  { key: 'company', label: 'Company Name' },
+  { key: 'industry', label: 'Industry' },
+  { key: 'pastStudies', label: 'Past Studies', type: 'multiline' },
+  { key: 'backtests', label: 'Potential Backtests for Demonstration', type: 'multiline' },
+  { key: 'techAdoptions', label: 'Previous Tech Adoptions', type: 'multiline' },
+  { key: 'position', label: 'Simile’s Position', type: 'multiline' },
+];
+
 export const PIPELINE_SECTIONS = [
   {
     id: 'target-accounts', title: 'Target Accounts', addLabel: 'Add account',
-    note: 'Named accounts we are going after. PoC is who owns the account at Simile; Buyer is who signs on their side.',
-    fields: pipelineFields(['Meeting booked', 'Demo', 'Proposal sent', 'Closed won', 'Closed lost']),
+    note: 'Named accounts we are going after.',
+    fields: TARGET_ACCOUNT_FIELDS,
   },
   {
     id: 'lead-lists', title: 'Lead Lists', addLabel: 'Add lead',
@@ -1742,7 +1752,7 @@ export const PIPELINE_APPROACHES = {
 export function seedPipeline() {
   const rows = (prefix, list) => list.map(([company, poc, buyer, status, updated, source], i) => ({ id: `${prefix}-${i + 1}`, company, poc, buyer, status, updated, materials: '', source }));
   return withApproaches({
-    'target-accounts': [],
+    'target-accounts': TARGET_ACCOUNT_ROWS.map((r) => ({ ...r })),
     'lead-lists': [...rows('ta', [
       ['Unilever', 'Danny Wymer', 'VP of Consumer Insights', 'Meeting booked', '2026-11-04', 'Outbound'],
       ['Delta Air Lines', 'Chris Jensen', 'Head of Customer Research', 'Demo', '2026-11-02', 'Event'],
@@ -1799,7 +1809,7 @@ export function seedData() {
     notesVersion: 10,
     eventsVersion: 2,
     homeVersion: 10,
-    pipelineVersion: 4,
+    pipelineVersion: 5,
     milestonesVersion: 1,
     peopleVersion: 5,
     cooVersion: 7,

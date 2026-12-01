@@ -1,3 +1,4 @@
+import { TARGET_ACCOUNT_ROWS } from './targetAccounts.js';
 import { isReadOnly } from './readOnly.js';
 import { seedData, NOTE_HEADINGS, NAME_CHANGES, POTENTIAL_POCS, INVESTOR_PARTNERS, TECH_STACK_FIELDS, techStackRows, seedLeadershipSchedule, SCHOOL_FIELDS, schoolRows, CONFERENCE_FIELDS, conferenceRows, PARTNER_FIELDS, potentialInvestorRows, currentInvestorRows, clientFields, clientRows, cooOtherMail, OKR_DEPARTMENTS, starterOkr, TEAMS, OLD_TEAM_MAP, seedPeople, personId, isCurrentInvestor, scheduleCityFor, seedDocLibrary, eventChecklist, EVENT_PHASES, QUIRKS_LA, TOOL_ACCESS_NOTE, TOOL_ACCESS_FIELDS, toolAccessRows, CONFERENCE_FIXES, CONFERENCE_GROUPS, conferenceGroupOf, TECH_STACK_COSTS, ABOUT_BACKGROUND, ABOUT_EXPERIENCE, ABOUT_GOALS, ABOUT_WHY, MILESTONE_FIGURES, MILESTONE_FIGURES_DATE, LEAD_SIGNALS, PIPELINE_APPROACHES, boardDeckMilestones, updateHighlights, UPDATE_PERIODS, ROADMAP_NOTE, PIPELINE_NOTE, SCHEDULE_NOTE, COO_NOTE, BOARD_NOTE, EVENTS_NOTE, DOCS_NOTE, RECRUITMENT_NOTE, seedMilestones, teamMemberPeople, leaderBandwidth, PERSON_FOCUS, mailStatusFor, SPRINT_TASK_DUE, SPRINT_TASK_OWNER, cooWeekEvents, dataRoomRows, placeholderEvents, eventOwnerAt, SALES_DOC_TITLES } from './seed.js';
 
@@ -451,6 +452,14 @@ function load() {
         stored.pipeline['lead-lists'] = [...(stored.pipeline['target-accounts'] || []), ...(stored.pipeline['lead-lists'] || [])];
         stored.pipeline['target-accounts'] = [];
         stored.pipelineVersion = 4;
+        changed = true;
+      }
+      // Pipeline v5: Target Accounts gets the companies from the research document. Companies already there are left alone.
+      if (stored.pipeline && (stored.pipelineVersion || 0) < 5) {
+        const list = stored.pipeline['target-accounts'] = stored.pipeline['target-accounts'] || [];
+        const have = new Set(list.map((r) => (r.company || '').trim().toLowerCase()));
+        for (const r of TARGET_ACCOUNT_ROWS) if (!have.has(r.company.toLowerCase())) list.push({ ...r });
+        stored.pipelineVersion = 5;
         changed = true;
       }
       // Notes v4: Pipeline & Forecasts note. Anything already written there is kept below it.
