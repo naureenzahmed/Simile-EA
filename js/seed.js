@@ -1718,7 +1718,7 @@ export const PIPELINE_SECTIONS = [
   {
     id: 'lead-lists', title: 'Lead Lists', addLabel: 'Add lead',
     note: 'New leads to qualify. Move strong ones to Target Accounts.',
-    fields: pipelineFields(['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted'], { signals: true }),
+    fields: pipelineFields(['New', 'Contacted', 'Qualified', 'Meeting booked', 'Demo', 'Proposal sent', 'Closed won', 'Closed lost', 'Unqualified', 'Converted'], { signals: true }),
   },
 ];
 
@@ -1742,18 +1742,18 @@ export const PIPELINE_APPROACHES = {
 export function seedPipeline() {
   const rows = (prefix, list) => list.map(([company, poc, buyer, status, updated, source], i) => ({ id: `${prefix}-${i + 1}`, company, poc, buyer, status, updated, materials: '', source }));
   return withApproaches({
-    'target-accounts': rows('ta', [
+    'target-accounts': [],
+    'lead-lists': [...rows('ta', [
       ['Unilever', 'Danny Wymer', 'VP of Consumer Insights', 'Meeting booked', '2026-11-04', 'Outbound'],
       ['Delta Air Lines', 'Chris Jensen', 'Head of Customer Research', 'Demo', '2026-11-02', 'Event'],
       ['Pfizer', 'Danny Brown', 'Director of Market Research', 'Proposal sent', '2026-11-05', 'Referral'],
       ['Verizon', "Sam O'Meara", 'VP of Customer Experience', 'Demo', '2026-10-30', 'Outbound'],
-    ]),
-    'lead-lists': rows('ll', [
+    ]), ...rows('ll', [
       ['Nike', 'Noah Glazov', 'Senior Manager, Consumer Insights', 'New', '2026-11-05', 'Inbound'],
       ['Mastercard', 'Lori Ferro', 'Head of Research', 'Contacted', '2026-11-03', 'Event'],
       ['Spotify', 'Conor Leary', 'Director of User Research', 'Qualified', '2026-11-04', 'Inbound'],
       ['Marriott', 'Giorgio Loiacono', 'VP of Guest Insights', 'New', '2026-11-01', 'Investor intro'],
-    ]).map((r) => ({ ...r, signals: LEAD_SIGNALS[r.id] || '' })),
+    ])].map((r) => ({ ...r, signals: LEAD_SIGNALS[r.id] || '' })),
   });
 }
 
@@ -1799,7 +1799,7 @@ export function seedData() {
     notesVersion: 10,
     eventsVersion: 2,
     homeVersion: 10,
-    pipelineVersion: 3,
+    pipelineVersion: 4,
     milestonesVersion: 1,
     peopleVersion: 5,
     cooVersion: 7,

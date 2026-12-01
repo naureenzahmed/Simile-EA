@@ -222,9 +222,9 @@ function wireTables(container, p) {
 }
 
 /* ---------- At a Glance: the accounts and leads to focus on right now ---------- */
-// One funnel across both tables: leads fill the first part, target accounts the rest.
+// One funnel across both tables. Lead Lists can hold accounts at any stage.
 const FUNNEL = {
-  'lead-lists': { New: 0.05, Contacted: 0.15, Qualified: 0.3, Converted: 0.4 },
+  'lead-lists': { New: 0.05, Contacted: 0.15, Qualified: 0.3, Converted: 0.4, 'Meeting booked': 0.55, Demo: 0.7, 'Proposal sent': 0.85, 'Closed won': 1 },
   'target-accounts': { 'Meeting booked': 0.55, Demo: 0.7, 'Proposal sent': 0.85, 'Closed won': 1 },
 };
 const daysAgo = (iso) => (iso ? Math.max(0, Math.round((new Date(todayISO()) - new Date(iso)) / 86400000)) : 99);

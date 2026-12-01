@@ -446,6 +446,13 @@ function load() {
         stored.pipelineVersion = 3;
         changed = true;
       }
+      // Pipeline v4: every target account moves to the top of Lead Lists, and Target Accounts starts empty.
+      if (stored.pipeline && (stored.pipelineVersion || 0) < 4) {
+        stored.pipeline['lead-lists'] = [...(stored.pipeline['target-accounts'] || []), ...(stored.pipeline['lead-lists'] || [])];
+        stored.pipeline['target-accounts'] = [];
+        stored.pipelineVersion = 4;
+        changed = true;
+      }
       // Notes v4: Pipeline & Forecasts note. Anything already written there is kept below it.
       if (stored.pageNotes && (stored.notesVersion || 0) < 4) {
         const cur = (stored.pageNotes.pipeline || '').trim();
