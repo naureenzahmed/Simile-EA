@@ -462,6 +462,16 @@ function load() {
         stored.pipelineVersion = 5;
         changed = true;
       }
+      // Pipeline v6: Simile's Position gets the first steps from the slide deck. Anything already written there is kept.
+      if (stored.pipeline && (stored.pipelineVersion || 0) < 6) {
+        const steps = new Map(TARGET_ACCOUNT_ROWS.map((r) => [r.company.toLowerCase(), r.position]));
+        for (const r of stored.pipeline['target-accounts'] || []) {
+          const text = steps.get((r.company || '').trim().toLowerCase());
+          if (text && !(r.position || '').trim()) r.position = text;
+        }
+        stored.pipelineVersion = 6;
+        changed = true;
+      }
       // Notes v4: Pipeline & Forecasts note. Anything already written there is kept below it.
       if (stored.pageNotes && (stored.notesVersion || 0) < 4) {
         const cur = (stored.pageNotes.pipeline || '').trim();

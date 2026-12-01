@@ -1809,7 +1809,7 @@ export function seedData() {
     notesVersion: 10,
     eventsVersion: 2,
     homeVersion: 10,
-    pipelineVersion: 5,
+    pipelineVersion: 6,
     milestonesVersion: 1,
     peopleVersion: 5,
     cooVersion: 7,
