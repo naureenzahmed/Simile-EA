@@ -59,7 +59,7 @@
 
   /* ---------- numbers ---------------------------------------------- */
   function money(n) {
-    if (n == null) return "—";
+    if (n == null) return "-";
     var a = Math.abs(n);
     if (a >= 1e6) return "$" + trim(n / 1e6) + "M";
     if (a >= 1e3) return "$" + trim(n / 1e3) + "k";
@@ -71,7 +71,7 @@
     return s;
   }
   function fmtVal(v, format) {
-    if (v == null) return "—";
+    if (v == null) return "-";
     if (format === "currency") return money(v);
     if (format === "percent") return v + "%";
     return String(v);
@@ -497,11 +497,11 @@
               el("span", { text: "Overdue " + t._overdueBy + "d" }),
             ]) : null,
           ]),
-          el("td", { class: "col-impact", text: t.impact || t.note || "—" }),
+          el("td", { class: "col-impact", text: t.impact || t.note || "-" }),
           el("td", { class: "col-subtasks", style: "text-align:right" }, [
             t.subtasks
               ? el("span", { class: "tabular muted", text: t.subtasks.done + "/" + t.subtasks.total })
-              : el("span", { class: "muted", text: "—" }),
+              : el("span", { class: "muted", text: "-" }),
           ]),
           el("td", { class: "col-sprint", style: "text-align:right" }, [sprintChip(t)]),
         ]);
@@ -637,7 +637,7 @@
 
     wrap.appendChild(el("section", { class: "section" }, [
       el("h2", { class: "section-title", text: "Availability" }),
-      el("p", { class: "section-note", text: "Engineers & designers — who's open right now, and who's about to free up." }),
+      el("p", { class: "section-note", text: "Engineers and designers who are open right now or about to free up." }),
       el("div", { class: "card avail-card" }, [
         el("div", { class: "avail-head" }, [
           el("span", { class: "avail-pct", text: pct(free.length, eng.length) + "%" }),
@@ -668,7 +668,7 @@
                 el("span", { class: "team-dot", style: "--team-color:" + teamColor(p.team) }),
                 el("span", { text: teamName(p.team) }),
               ])
-            : el("span", { class: "muted", text: "—" })]),
+            : el("span", { class: "muted", text: "-" })]),
           el("td", { class: p.next ? "" : "muted", text: p.next ? "Next: " + p.next : "Open to work" }),
           el("td", { class: "muted", text: "Now" }),
           el("td", {}, [el("span", { class: "pill-free", text: "Free" })]),
@@ -834,7 +834,7 @@
           el("td", {}, [r.trend
             ? el("span", { class: "delta" + (r.trendDir === "down" ? " down" : ""),
                            text: (r.trendDir === "down" ? "▼ " : "▲ ") + r.trend })
-            : el("span", { class: "muted", text: "—" })]),
+            : el("span", { class: "muted", text: "-" })]),
         ])));
       });
     });
@@ -845,7 +845,7 @@
         el("table", { class: "metrics-table" }, [el("thead", {}, [head]), tbody]),
       ]),
       el("p", { class: "metrics-foot",
-        text: "* Projection — not counted in the dashboard metrics until the month closes. Later months are forecast, shown muted, never counted as an actual." }),
+        text: "* This month is a projection, so it isn't counted in the dashboard metrics until it closes. Later months are forecasts, shown muted, and aren't counted as actuals." }),
     ]));
 
     /* tracked goals */

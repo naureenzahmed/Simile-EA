@@ -462,14 +462,14 @@ function load() {
         stored.pipelineVersion = 5;
         changed = true;
       }
-      // Pipeline v6: Simile's Position gets the first steps from the slide deck. Anything already written there is kept.
-      if (stored.pipeline && (stored.pipelineVersion || 0) < 6) {
+      // Pipeline v11: Simile's Approach (the position field) gets the first steps of approach (v6: slide deck, v7: Microsoft, v8: General Motors, v9: Ford Motor, v10: Home Depot, v11: Johnson & Johnson). Anything already written there is kept.
+      if (stored.pipeline && (stored.pipelineVersion || 0) < 11) {
         const steps = new Map(TARGET_ACCOUNT_ROWS.map((r) => [r.company.toLowerCase(), r.position]));
         for (const r of stored.pipeline['target-accounts'] || []) {
           const text = steps.get((r.company || '').trim().toLowerCase());
           if (text && !(r.position || '').trim()) r.position = text;
         }
-        stored.pipelineVersion = 6;
+        stored.pipelineVersion = 11;
         changed = true;
       }
       // Notes v4: Pipeline & Forecasts note. Anything already written there is kept below it.
@@ -837,6 +837,11 @@ function load() {
         stored.copyVersion = 3;
         changed = true;
       }
+      if ((stored.copyVersion || 0) < 4) {
+        replaceDeep(stored, COPY_FIXES_4);
+        stored.copyVersion = 4;
+        changed = true;
+      }
       for (const key of Object.keys(fresh)) {
         if (!(key in stored)) { stored[key] = fresh[key]; changed = true; }
       }
@@ -873,6 +878,55 @@ export function syncPeople(d) {
   }
   return added;
 }
+
+// Copy v4: page notes and account research reworded to sound more natural, with no dashes between phrases.
+const COPY_FIXES_4 = {
+  "GTM leadership runs on a rhythm of meetings, planning cycles and action items. When agendas, notes and follow-ups are spread across Granola, email, Slack and Google Drive, action items slip and nobody sees the whole quarter at once.": "GTM leadership has a lot of recurring meetings, planning and action items to keep up with. Right now agendas, notes and follow-ups are spread across Granola, email, Slack and Google Drive, so things get missed and it’s hard to see the whole quarter.",
+  "One page for GTM leadership’s operating rhythm. It’s connected to Granola, email and Slack: agents pull in meeting notes and action items, prepare agendas and pre-reads, follow through on action items and store everything in Google Drive. Quick links make it an all-in-one page for the team.": "I put everything GTM leadership works from on one page. It’s connected to Granola, email and Slack. Agents pull in meeting notes and action items, prepare agendas and pre-reads, follow up on action items and save everything in Google Drive. I also added quick links so the team can get to what they need from here.",
+  "A bird’s-eye view of the quarter in one place, with the busywork of running meetings handled in the background, so leadership’s time goes to decisions instead of chasing notes.": "She can see the whole quarter in one place. The meeting prep and follow-up happen in the background, so leadership doesn’t have to spend time chasing notes.",
+  "Together, these represent our end vision for the quarter.": "Together, they show where we want to be by the end of the quarter.",
+  "Revenue is the number everyone asks about, and the answer usually lives across HubSpot, spreadsheets and people’s heads. Leadership needs to know where we stand and which accounts deserve attention this week, without digging.": "Everyone asks about revenue, but the answer is usually split between HubSpot, spreadsheets and what people remember. Leadership shouldn’t have to dig to find out where we stand and which accounts need attention this week.",
+  "One page for our revenue picture, connected to HubSpot and updated automatically whenever changes are made there:": "I put everything about our revenue on one page. It’s connected to HubSpot and updates whenever something changes there:",
+  "Before a forecast review or board meeting, she can see in seconds how revenue is trending and which deals need a push, and the numbers are always current.": "Before a forecast review or board meeting, she can quickly check how revenue is trending and which deals need a push. The numbers are always up to date.",
+  "Leaders travel and meet across cities, and each EA and the Chief of Staff only see part of the picture. Without one shared view, conflicts and missed handoffs show up too late.": "Our leaders travel a lot and take meetings in different cities, and each EA and the Chief of Staff only sees some of it. Without one place to check, we find out about conflicts and missed handoffs too late.",
+  "so everyone has a bird’s-eye view of what each team member is doing.": "so everyone can see what each team member is doing.",
+  "At a glance, she can see where everyone is, what we’re working toward this week and who has room for new work before she assigns it.": "Before she assigns new work, she can check where everyone is, what we’re working on this week and who has room to take something on.",
+  "A COO’s week is split between customers, investors, candidates and her own team. Requests reach her by email, Slack and in person, and the small ones crowd out the time she needs for the big ones.": "A COO’s week is split between customers, investors, candidates and her own team. Requests come in by email, on Slack and in person, and the small ones take time away from the big ones.",
+  "One page for everything that comes to Lainie Yallen, our COO:": "I made one page for everything that comes to Lainie Yallen, our COO:",
+  "She only sees what truly needs her, and she can check the status of everything else without having to ask. It also keeps me focused on her exact goals, so I can track them and help us hit them.": "She only sees what needs her, and she can check on everything else without having to ask. It also keeps her goals in front of me, so I can track them and help us hit them.",
+  "Fundraising and board management come with a steady stream of decks, updates and investor conversations. When the materials are scattered, preparing for a board meeting or answering an investor takes far longer than it should.": "Fundraising and board management mean a lot of decks, updates and investor conversations. When the materials are all over the place, it takes far too long to get ready for a board meeting or answer an investor’s question.",
+  "One home for every fundraising and board material:": "I put all of our fundraising and board materials on one page:",
+  "Preparing for a board meeting or an investor call starts from one page, with the latest version of everything already there.": "When she’s getting ready for a board meeting or an investor call, the latest version of everything is already here.",
+  "Processes, SOPs and helpful links tend to live in people’s heads and scattered documents, so every new teammate and every handoff starts with the same questions.": "A lot of our processes, SOPs and helpful links are only in people’s heads or in different documents, so every new teammate ends up asking the same questions.",
+  "One page with all the processes, SOPs, templates and helpful links, along with the history and the lists I used for each of my campaigns.": "I put all the processes, SOPs, templates and helpful links on one page, along with the history and the lists I used for each of my campaigns.",
+  "Anyone working with me, or anyone I need to train, can get up to speed from one link, and nothing is lost when work changes hands. I made it to save time for myself and for everyone I work with.": "Anyone I work with or need to train can get up to speed from one link, and we don’t lose anything when someone else takes over the work. I made it to save time for myself and everyone I work with.",
+  "Sourcing and scheduling take up time that should go to the candidates themselves.": "Sourcing and scheduling take up time we could be spending with candidates.",
+  "A couple of ideas I can put together in my first days to start a system for bringing top-of-funnel technical talent to Simile. A strong funnel depends on long-term relationships, so this page looks at:": "These are a few ideas I can set up in my first days to start bringing more technical talent to Simile. A strong funnel depends on long-term relationships, so this page looks at:",
+  "Sourcing and scheduling are automated and systemized, while the interviews stay personal: people engage candidates directly, and every interview is a chance to build a relationship.": "Sourcing and scheduling are automated, but the interviews stay personal. People still talk to candidates directly, and every interview is a chance to get to know someone.",
+  "Customer dinners, offsites and conferences are where relationships get built, but they fall apart when tasks, owners and follow-ups live in different places.": "We build a lot of our relationships at customer dinners, offsites and conferences, but things get missed when the tasks, owners and follow-ups are in different places.",
+  "Every event and offsite I’ve planned, grouped by type. Each one has": "I listed every event and offsite I’ve planned, grouped by type. Each one has",
+  "Every event she attends is prepared ahead of time, and every lead she meets is followed up and tied back to the pipeline.": "Everything is ready before she gets to an event, and I follow up with every lead she meets and add them to the pipeline.",
+  "Pilot, then expand: task manager started on overnight stocking (shift planning cut from 90 to 30 min) before other shifts; translation refined with associate feedback; built on in-house Element ML platform; OpenAI certification for US associates via Walmart Academy from 2026.": "Walmart piloted first and then expanded. The task manager started with overnight stocking, where it cut shift planning from 90 to 30 minutes, and then moved to other shifts. They improved the translation tool with associate feedback and built on their in-house Element ML platform. US associates can get OpenAI certification through Walmart Academy from 2026.",
+  "Pilot first, built on its own stack (Bedrock AgentCore, SageMaker): Eluna started as a single-site pilot on sortation for the 2025 holiday season before wider use; humans stay in the loop on lower-confidence decisions; Blue Jay was tested in operations and then dropped (Feb 2026 update), showing Amazon cuts tools that don't prove out.": "Amazon piloted first and built on its own stack (Bedrock AgentCore, SageMaker). Eluna started at a single site, on sortation for the 2025 holiday season, before wider use, and people still weigh in on lower-confidence decisions. Blue Jay was tested in operations and then dropped (Feb 2026 update), so Amazon does cut tools that don't prove out.",
+  "Embedded into existing operations (call routing, claims, nurse authorization letters) rather than standalone tools; leadership said in Oct 2025 it was accelerating investment and aligning technology and AI innovation across the enterprise; AI strategy, platform and delivery later consolidated under a new Chief AI Officer (Jul 2026).": "They built AI into work they were already doing (call routing, claims, nurse authorization letters) instead of adding standalone tools. In Oct 2025, leadership said it was accelerating investment and aligning technology and AI innovation across the enterprise. AI strategy, platform and delivery were later brought together under a new Chief AI Officer (Jul 2026).",
+  "Phased: engineering first, then support, HR, legal and security, then everyone; tracked with Copilot Dashboard/Viva telemetry, surveys and listening sessions; champions, change managers, localized training and works-council input; Agent 365 governs agent inventory and risk; lesson learned: availability is not adoption, so repeated campaigns and employee stories were needed.": "They rolled it out in phases: engineering first, then support, HR, legal and security, and then everyone. They tracked it with Copilot Dashboard/Viva telemetry, surveys and listening sessions, and had champions, change managers, localized training and works-council input. Agent 365 governs agent inventory and risk. They learned that giving people access doesn't mean they'll use it, so they needed repeated campaigns and employee stories.",
+  "Redesigns workflows rather than adding standalone chatbots; validated through simulation, road testing and post-deployment feedback, with engineers keeping accountability and human review at key gates; IT reorganized May 2026 (10%+ reduction while hiring AI-native, data, cloud and agent talent); Gemini rolled out gradually over several months.": "GM redesigns workflows instead of adding standalone chatbots. They validate with simulation, road testing and post-deployment feedback. Engineers stay accountable, and people review the work at key gates. IT was reorganized in May 2026 (a 10%+ reduction while hiring AI-native, data, cloud and agent talent), and Gemini rolled out gradually over several months.",
+  "Governed, approved-tools-only rollout with guidance and training at every skill level (Jul 2026); 'app-first' customer rollout to reach millions faster before going in-vehicle; new Chief AI & Data Officer hired (Aug 2026) to scale AI across Ford Blue, Model e, Ford Pro and Ford Credit.": "Employees can only use approved tools, with guidance and training at every skill level (Jul 2026). For customers, they went 'app-first' to reach millions faster before going in-vehicle. They hired a new Chief AI & Data Officer (Aug 2026) to scale AI across Ford Blue, Model e, Ford Pro and Ford Credit.",
+  "Top-down CEO mandate: give individuals AI-native tools and flatten org layers so smaller teams do more; impact tracked through engineering output metrics reported to investors.": "This came from the CEO: give individuals AI-native tools and flatten org layers so smaller teams can do more. They track the impact with engineering output metrics reported to investors.",
+  "Pilot, validate, then scale: voice agents piloted in 50 stores (caller intent understood in 10 sec, 4x faster than phone menus) before wider rollout; Magic Apron moved from select stores to all US stores; Pro materials-list tool went from beta to national; SIMPL bought only after a DC pilot proved faster picking; Google Cloud as main AI partner.": "Home Depot tests something before rolling it out. Voice agents were piloted in 50 stores before the wider rollout (caller intent understood in 10 sec, 4x faster than phone menus). Magic Apron went from select stores to all US stores, and the Pro materials-list tool went from beta to national. They only bought SIMPL after a DC pilot proved faster picking. Google Cloud is their main AI partner.",
+  "Partner-led on top of an internal gen-AI platform (PepGenX) with strong executive sponsorship; digital twin first tested at a Texas fulfillment center before US scaling; responsible-AI and access-control governance plus training and communications; cloud modernization with AWS and Google Cloud underneath.": "PepsiCo works with partners on top of its internal gen-AI platform (PepGenX), with strong executive sponsorship. They tested the digital twin at a Texas fulfillment center before scaling it in the US. They also have responsible-AI and access-control governance, training and communications, with cloud modernization on AWS and Google Cloud underneath.",
+  "Prioritized, not scattershot: J&J says it applies AI in the priority areas that deliver the highest value (Oct 2026); hands-on training sessions and a hackathon drove the Dataiku rollout before teams moved onto one shared platform (Sep 2025); robotics uses simulation-first development before commercialization (Oct 2025).": "J&J says it applies AI in the priority areas that deliver the highest value (Oct 2026). Hands-on training sessions and a hackathon drove the Dataiku rollout before teams moved onto one shared platform (Sep 2025). Robotics is developed in simulation first, before commercialization (Oct 2025).",
+  "(FY2021) – failed country bets:": "(FY2021), failed country bets:",
+  "(2019–24) – exited:": "(2019–24), exited:",
+  "(2014) – failed:": "(2014), failed:",
+  "(Amil) exit – failed country bet:": "(Amil) exit, a failed country bet:",
+  "(2014–15) – failed:": "(2014–15), failed:",
+  "(FY2013) – misfire:": "(FY2013), a misfire:",
+  "Cruise robotaxi – exited (Dec 2024):": "Cruise robotaxi, exited (Dec 2024):",
+  "(2017–22) – failed:": "(2017–22), failed:",
+  "The Quirk's Event – Los Angeles": "The Quirk's Event, Los Angeles",
+  "Program, not a deployment:": "This is a program rather than a deployment:"
+};
 
 // Copy v3: small spelling and grammar fixes, applied wherever the old phrase appears in saved data.
 const COPY_FIXES_3 = {
