@@ -223,14 +223,28 @@ function wireTables(container, p) {
 }
 
 /* ---------- At a Glance: the accounts and leads to focus on right now ---------- */
-// Ranked by status, so only Lead Lists count: Target Accounts has no status column.
+// Target Accounts come first, measured by how many of their columns are filled in. The leads that follow are ranked
+// by status and how recently they moved.
 const FUNNEL = {
   'lead-lists': { New: 0.05, Contacted: 0.15, Qualified: 0.3, Converted: 0.4, 'Meeting booked': 0.55, Demo: 0.7, 'Proposal sent': 0.85, 'Closed won': 1 },
 };
 const daysAgo = (iso) => (iso ? Math.max(0, Math.round((new Date(todayISO()) - new Date(iso)) / 86400000)) : 99);
 const ago = (d) => (d === 0 ? 'Today' : d === 1 ? 'Yesterday' : d >= 99 ? 'Not updated' : `${d} days ago`);
 
-function glanceItems(p) {
+const GLANCE_LEADS = 5;
+
+function targetItems(p) {
+  const sec = PIPELINE_SECTIONS.find((s) => s.id === 'target-accounts');
+  return (p[sec.id] || []).filter((r) => r.company).map((r) => {
+    const filled = (key) => Boolean((r[key] || '').trim());
+    const steps = (r.position || '').split('\n').filter((l) => l.trim()).length;
+    const stage = sec.fields.filter((f) => filled(f.key)).length / sec.fields.length;
+    const status = stage === 1 ? 'Research and approach ready' : steps ? 'Approach ready' : 'Research in progress';
+    return { row: r, sectionId: sec.id, stage, status, meta: ['Target account', r.industry].filter(Boolean).join(' · '), when: steps ? `${steps} step${steps === 1 ? '' : 's'}` : '' };
+  }).sort((a, b) => b.stage - a.stage);
+}
+
+function leadItems(p) {
   const items = [];
   for (const sec of PIPELINE_SECTIONS) {
     for (const r of p[sec.id] || []) {
@@ -239,21 +253,25 @@ function glanceItems(p) {
       if (sec.id === 'lead-lists' && r.status === 'Converted') continue; // already counted as a target account
       const days = daysAgo(r.updated);
       const momentum = Math.max(0, 1 - days / 30);
-      items.push({ row: r, sectionId: sec.id, list: 'Lead', stage, days, fast: days <= 2, score: stage * 0.6 + momentum * 0.4 });
+      items.push({
+        row: r, sectionId: sec.id, status: r.status, stage, when: ago(days),
+        meta: ['Lead', r.poc && `PoC ${r.poc}`, r.buyer].filter(Boolean).join(' · '),
+        fast: days <= 2, score: stage * 0.6 + momentum * 0.4,
+      });
     }
   }
-  return items.sort((a, b) => b.score - a.score).slice(0, 10);
+  return items.sort((a, b) => b.score - a.score).slice(0, GLANCE_LEADS);
 }
 
 function renderGlance(container, p) {
   const el = container.querySelector('#pipeline-glance');
   if (!el) return;
-  const items = glanceItems(p);
+  const items = [...targetItems(p), ...leadItems(p)];
   el.innerHTML = `
     <div class="toolbar" style="margin-bottom:2px;">
       <h4 style="margin:0;">At a Glance <span class="event-phase-count">${items.length}</span></h4>
     </div>
-    <div class="section-desc">The leads that have progressed the most or are moving fastest right now, ranked from Lead Lists. Click one to jump to its row.</div>
+    <div class="section-desc">Our target accounts first, with how complete their research and approach are, then the top ${GLANCE_LEADS} leads by sales stage and recent activity. Click one to jump to its row.</div>
     <ol class="pf-glance">
       ${items.map((it, i) => `
         <li>
@@ -261,15 +279,15 @@ function renderGlance(container, p) {
             <span class="pf-glance-rank">${i + 1}</span>
             <span class="pf-glance-main">
               <span class="pf-glance-name">${escapeHtml(it.row.company)}${it.fast ? '<span class="pf-glance-fast">Moving fast</span>' : ''}</span>
-              <span class="pf-glance-meta">${it.list}${it.row.poc ? ` · PoC ${escapeHtml(it.row.poc)}` : ''}${it.row.buyer ? ` · ${escapeHtml(it.row.buyer)}` : ''}</span>
+              <span class="pf-glance-meta">${escapeHtml(it.meta)}</span>
             </span>
             <span class="pf-glance-stage">
-              <span class="pf-glance-status">${escapeHtml(it.row.status)}</span>
+              <span class="pf-glance-status">${escapeHtml(it.status)}</span>
               <span class="pf-glance-track" aria-hidden="true"><span style="width:${Math.round(it.stage * 100)}%"></span></span>
             </span>
-            <span class="pf-glance-when">${ago(it.days)}</span>
+            <span class="pf-glance-when">${it.when}</span>
           </button>
-        </li>`).join('') || '<li class="empty-hint">Nothing to show yet. Add leads above.</li>'}
+        </li>`).join('') || '<li class="empty-hint">Nothing to show yet. Add accounts or leads above.</li>'}
     </ol>
   `;
   el.querySelectorAll('[data-glance]').forEach((b) => b.addEventListener('click', () => {

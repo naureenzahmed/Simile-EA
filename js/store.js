@@ -847,6 +847,11 @@ function load() {
         stored.copyVersion = 5;
         changed = true;
       }
+      if ((stored.copyVersion || 0) < 6) {
+        replaceDeep(stored, COPY_FIXES_6);
+        stored.copyVersion = 6;
+        changed = true;
+      }
       for (const key of Object.keys(fresh)) {
         if (!(key in stored)) { stored[key] = fresh[key]; changed = true; }
       }
@@ -931,6 +936,11 @@ const COPY_FIXES_4 = {
   "(2017–22) – failed:": "(2017–22), failed:",
   "The Quirk's Event – Los Angeles": "The Quirk's Event, Los Angeles",
   "Program, not a deployment:": "This is a program rather than a deployment:"
+};
+
+// Copy v6: At a Glance includes Target Accounts.
+const COPY_FIXES_6 = {
+  "• At a glance: the top 5 to 10 accounts and leads to focus on right now, the ones that have progressed the most or are moving fastest.": "• At a glance: our target accounts and how complete each one is, followed by the top leads to focus on right now, the ones that have progressed the most or are moving fastest."
 };
 
 // Copy v5: Simile's Approach steps match the research in the other Target Accounts columns.
